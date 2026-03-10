@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Exercícios de XML DOM</title>
+</head>
+<body>
+
+<h1>Lista de Exercícios: Acessando e Manipulando XML com HTML e JavaScript (DOM)</h1>
+
+<!-- Exercício 1 -->
+<h2>1. Títulos</h2>
+<div id="titulos"></div>
+
+<!-- Exercício 2 -->
+<h2>2. Autores e Anos</h2>
+<div id="autores_anos"></div>
+
+<!-- Exercício 3 -->
+<h2>3. Livro Específico</h2>
+<div id="livro_especifico"></div>
+
+<!-- Exercício 4 -->
+<h2>4. Primeiro Autor</h2>
+<div id="primeiro_autor"></div>
+
+<!-- Exercício 5 -->
+<h2>5. Último Ano</h2>
+<div id="ultimo_ano"></div>
+
+<!-- Exercício 6 -->
+<h2>6. Navegar pelos Nós</h2>
+<div id="navegacao"></div>
+
+<!-- Exercício 7 -->
+<h2>7. Todos os IDs</h2>
+<div id="ids"></div>
+
+<script>
+// ===== Requisição para carregar o XML =====
+let xhttp = new XMLHttpRequest();
+
+xhttp.onreadystatechange = function() {
+    if(this.readyState === 4 && this.status === 200){
+
+        let xml = this.responseXML;
+        let livros = xml.getElementsByTagName("livro");
+
+        // ===== Exercício 1: Exibir Títulos =====
+        let divTitulos = document.getElementById("titulos");
+        for(let i=0;i<livros.length;i++){
+            let titulo = livros[i].getElementsByTagName("titulo")[0].textContent;
+            let p = document.createElement("p");
+            p.textContent = titulo;
+            divTitulos.appendChild(p);
+        }
+
+        // ===== Exercício 2: Autores e Anos (childNodes + nodeName) =====
+        let divAutores = document.getElementById("autores_anos");
+        for(let i=0;i<livros.length;i++){
+            let autor="", ano="";
+            for(let j=0;j<livros[i].childNodes.length;j++){
+                let node = livros[i].childNodes[j];
+                if(node.nodeType===1){ // ELEMENT_NODE
+                    if(node.nodeName==="autor") autor = node.textContent;
+                    if(node.nodeName==="ano") ano = node.textContent;
+                }
+            }
+            let p = document.createElement("p");
+            p.textContent = `Autor: ${autor}, Ano: ${ano}`;
+            divAutores.appendChild(p);
+        }
+
+        // ===== Exercício 3: Livro Específico (getAttribute) =====
+        let divLivro = document.getElementById("livro_especifico");
+        let primeiroLivro = livros[0];
+        let id = primeiroLivro.getAttribute("id");
+        let titulo = primeiroLivro.getElementsByTagName("titulo")[0].textContent;
+        let autor = primeiroLivro.getElementsByTagName("autor")[0].textContent;
+        let ano = primeiroLivro.getElementsByTagName("ano")[0].textContent;
+        divLivro.textContent = `ID: ${id}, Título: ${titulo}, Autor: ${autor}, Ano: ${ano}`;
+
+        // ===== Exercício 4: Primeiro Autor (firstChild, nextSibling, nodeValue) =====
+        let divPrimeiroAutor = document.getElementById("primeiro_autor");
+        let primeiroTituloNode = primeiroLivro.firstChild;
+        while(primeiroTituloNode && primeiroTituloNode.nodeType!==1) primeiroTituloNode=primeiroTituloNode.nextSibling;
+        let autorNode = primeiroTituloNode.nextSibling;
+        while(autorNode && autorNode.nodeType!==1) autorNode=autorNode.nextSibling;
+        divPrimeiroAutor.textContent = autorNode.firstChild.nodeValue;
+
+        // ===== Exercício 5: Último Ano (lastChild, previousSibling, nodeValue) =====
+        let divUltimoAno = document.getElementById("ultimo_ano");
+        let ultimoLivro = livros[livros.length-1];
+        let ultimoFilho = ultimoLivro.lastChild;
+        while(ultimoFilho && ultimoFilho.nodeType!==1) ultimoFilho=ultimoFilho.previousSibling;
+        divUltimoAno.textContent = ultimoFilho.firstChild.nodeValue;
+
+        // ===== Exercício 6: Navegar pelos Nós (parentNode) =====
+        let divNavegacao = document.getElementById("navegacao");
+        let autorSegundoLivro = livros[1].getElementsByTagName("autor")[0];
+        let livroPai = autorSegundoLivro.parentNode;
+        let tituloSegundo = livroPai.firstChild;
+        while(tituloSegundo && tituloSegundo.nodeType!==1) tituloSegundo=tituloSegundo.nextSibling;
+        divNavegacao.textContent = tituloSegundo.textContent;
+
+        // ===== Exercício 7: Todos os IDs (getAttributeNode, nodeValue) =====
+        let divIDs = document.getElementById("ids");
+        for(let i=0;i<livros.length;i++){
+            let idNode = livros[i].getAttributeNode("id");
+            let p = document.createElement("p");
+            p.textContent = idNode.nodeValue;
+            divIDs.appendChild(p);
+        }
+
+    }
+};
+
+xhttp.open("GET","livros.xml",true);
+xhttp.send();
+</script>
+
+</body>
+</html>
